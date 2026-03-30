@@ -27,3 +27,6 @@ spring:
   sql:
     init:
       mode: always
+jwt:
+  secret: mysecretkeymysecretkeymysecretkey  
+  expiration: 3600000      

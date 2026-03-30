@@ -1,8 +1,10 @@
 package com.basics.basics.service;
 
-import org.springframework.stereotype.Service;
+import java.util.Optional;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 import com.basics.basics.model.Customer;
 import com.basics.basics.repository.CustomerRepository;
@@ -19,12 +21,48 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
-    public List<Customer> getAll() {
-        return customerRepository.findAll();
+    public Page<Customer> getAll(Pageable pageable) {
+        return customerRepository.findAll(pageable);
     }
 
     public Customer getById(Long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
+    }
+
+    public Optional<Customer> getByEmail(String email) {
+        return customerRepository.findByEmail(email);
+    }
+
+    public Customer update(Long id, Customer updatedCustomer) {
+
+        Customer existingCustomer = customerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+        if (updatedCustomer.getEmail() != null) {
+            Optional<Customer> customerWithEmail = customerRepository.findByEmail(updatedCustomer.getEmail());
+
+            if (customerWithEmail.isPresent()) {
+                throw new RuntimeException("Email already exists");
+            }
+            existingCustomer.setEmail(updatedCustomer.getEmail());
+        }
+
+        if (updatedCustomer.getName() != null) {
+            existingCustomer.setName(updatedCustomer.getName());
+        }
+
+        if (updatedCustomer.getPhone() != null) {
+            existingCustomer.setPhone(updatedCustomer.getPhone());
+        }
+
+        if (updatedCustomer.getProfile() != null) {
+            existingCustomer.setProfile(updatedCustomer.getProfile());
+        }
+
+        return customerRepository.save(existingCustomer);
+    }
+
+    public void delete(Long id) {
+        customerRepository.deleteById(id);
     }
 }
